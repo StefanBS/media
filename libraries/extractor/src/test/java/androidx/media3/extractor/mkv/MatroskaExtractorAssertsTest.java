@@ -273,6 +273,14 @@ public final class MatroskaExtractorAssertsTest {
   }
 
   @Test
+  public void mkvSample_withLateStartingDts() throws Exception {
+    ExtractorAsserts.assertBehavior(
+        getExtractorFactory(subtitlesParsedDuringExtraction),
+        "media/mkv/sample_with_late_dts.mkv",
+        simulationConfig);
+  }
+
+  @Test
   public void mkaSample_withDtsExpress() throws Exception {
     ExtractorAsserts.assertBehavior(
         getExtractorFactory(subtitlesParsedDuringExtraction),

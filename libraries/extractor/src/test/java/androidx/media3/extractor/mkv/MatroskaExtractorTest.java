@@ -17,6 +17,7 @@ package androidx.media3.extractor.mkv;
 
 import static androidx.media3.extractor.Extractor.RESULT_SEEK;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.truth.Truth.assertThat;
 import static java.nio.charset.StandardCharsets.US_ASCII;
@@ -30,6 +31,7 @@ import androidx.media3.common.Format;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.ParserException;
 import androidx.media3.container.OpusUtil;
+import androidx.media3.extractor.Extractor;
 import androidx.media3.extractor.PositionHolder;
 import androidx.media3.extractor.SeekPoint;
 import androidx.media3.extractor.TrackAwareSeekMap;
@@ -39,6 +41,7 @@ import androidx.media3.extractor.text.SubtitleParser;
 import androidx.media3.test.utils.DumpFileAsserts;
 import androidx.media3.test.utils.FakeExtractorInput;
 import androidx.media3.test.utils.FakeExtractorOutput;
+import androidx.media3.test.utils.FakeTrackOutput;
 import androidx.media3.test.utils.TestUtil;
 import androidx.test.core.app.ApplicationProvider;
 import com.google.common.collect.Iterables;
@@ -90,6 +93,31 @@ public class MatroskaExtractorTest {
         .isEqualTo(expectedGenericSeekPoint);
     assertThat(trackAwareSeekMap.getSeekPoints(timeStampUs, videoTrackId).first)
         .isEqualTo(expectedTrackSpecificSeekPoint);
+  }
+
+  @Test
+  public void read_dtsTrackStartingLate_endsTracksBeforeFirstDtsSample() throws Exception {
+    // The DTS track starts 3 seconds after the video track.
+    String fileName = "media/mkv/sample_with_late_dts.mkv";
+    byte[] fileBytes = TestUtil.getByteArray(ApplicationProvider.getApplicationContext(), fileName);
+    MatroskaExtractor extractor = new MatroskaExtractor(SubtitleParser.Factory.UNSUPPORTED);
+    FakeExtractorOutput output = new FakeExtractorOutput();
+    extractor.init(output);
+    FakeExtractorInput input = new FakeExtractorInput.Builder().setData(fileBytes).build();
+    PositionHolder positionHolder = new PositionHolder();
+
+    while (!output.tracksEnded) {
+      int readResult = extractor.read(input, positionHolder);
+      assertThat(readResult).isNotEqualTo(Extractor.RESULT_END_OF_INPUT);
+      if (readResult == RESULT_SEEK) {
+        input.setPosition((int) positionHolder.position);
+      }
+    }
+
+    FakeTrackOutput dtsTrackOutput = output.trackOutputs.get(2);
+    assertThat(dtsTrackOutput.getSampleCount()).isEqualTo(0);
+    assertThat(checkNotNull(dtsTrackOutput.lastFormat).sampleMimeType)
+        .isEqualTo(MimeTypes.AUDIO_DTS);
   }
 
   // https://github.com/androidx/media/issues/3562

@@ -347,6 +347,24 @@ public class MatroskaExtractor implements Extractor {
   private static final long MAX_DURATION_US_TO_SCAN_FOR_THUMBNAIL = 10_000_000L;
 
   /**
+   * The maximum media duration, in microseconds, to read past the first block while waiting for
+   * the first sample of a DTS track.
+   *
+   * <p>Tracks aren't ended until every DTS track has been analyzed, so a DTS track that starts
+   * long after the other tracks would otherwise hold back preparation indefinitely.
+   */
+  private static final long MAX_DTS_ANALYSIS_DURATION_US = 2_000_000L;
+
+  /**
+   * The maximum number of bytes to read past the first block while waiting for the first sample
+   * of a DTS track.
+   *
+   * <p>Players limit how much they buffer before tracks are ended (ExoPlayer's default is about
+   * 13 MB), so at high bitrates the duration limit alone could still stall preparation.
+   */
+  private static final long MAX_DTS_ANALYSIS_BYTES = 4 * 1024 * 1024;
+
+  /**
    * A template for the prefix that must be added to each subrip sample.
    *
    * <p>The display time of each subtitle is passed as {@code timeUs} to {@link
@@ -494,6 +512,9 @@ public class MatroskaExtractor implements Extractor {
   private long durationUs = C.TIME_UNSET;
   private boolean isWebm;
   private boolean pendingEndTracks;
+  // Time and position of the first block read while waiting for the first DTS sample.
+  private long dtsAnalysisStartTimeUs = C.TIME_UNSET;
+  private long dtsAnalysisStartPosition = C.INDEX_UNSET;
 
   // Stack of ChapterAtom elements currently being parsed (to support nested ChapterAtom elements).
   private final ArrayDeque<ChapterEntry> currentChapters;
@@ -655,6 +676,8 @@ public class MatroskaExtractor implements Extractor {
     currentCueTrackNumber = C.INDEX_UNSET;
     currentCueClusterPosition = C.INDEX_UNSET;
     currentCueRelativePosition = C.INDEX_UNSET;
+    dtsAnalysisStartTimeUs = C.TIME_UNSET;
+    dtsAnalysisStartPosition = C.INDEX_UNSET;
     // To prevent creating duplicate cue points on a re-parse, clear any existing cue data if the
     // seek map has not yet been sent. Once sent, the cue data is considered final, and subsequent
     // Cues elements will be ignored by the parsing logic.
@@ -1697,6 +1720,11 @@ public class MatroskaExtractor implements Extractor {
 
           int timecode = (scratch.getData()[0] << 8) | (scratch.getData()[1] & 0xFF);
           blockTimeUs = clusterTimecodeUs + scaleTimecodeToUs(timecode);
+          if (pendingEndTracks
+              && !track.waitingForDtsAnalysis
+              && (track.type == C.TRACK_TYPE_AUDIO || track.type == C.TRACK_TYPE_VIDEO)) {
+            maybeStopWaitingForDtsAnalysis(blockTimeUs, input.getPosition());
+          }
           boolean isKeyframe =
               track.type == C.TRACK_TYPE_AUDIO
                   || (id == ID_SIMPLE_BLOCK && (scratch.getData()[2] & 0x80) == 0x80);
@@ -2409,13 +2437,52 @@ public class MatroskaExtractor implements Extractor {
     if (tracksContentPosition != C.INDEX_UNSET && !readTracks) {
       return;
     }
-    for (int i = 0; i < tracks.size(); i++) {
-      if (tracks.valueAt(i).waitingForDtsAnalysis) {
-        return;
-      }
+    if (isWaitingForDtsAnalysis()) {
+      return;
     }
     checkNotNull(extractorOutput).endTracks();
     pendingEndTracks = false;
+  }
+
+  private boolean isWaitingForDtsAnalysis() {
+    for (int i = 0; i < tracks.size(); i++) {
+      if (tracks.valueAt(i).waitingForDtsAnalysis) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Gives up waiting for the first sample of any DTS track once the extractor has read too far
+   * past the first block, outputting the DTS tracks' formats without DTS-HD information and
+   * ending the tracks.
+   */
+  private void maybeStopWaitingForDtsAnalysis(long blockTimeUs, long position) {
+    if (!sentSeekMap || !isWaitingForDtsAnalysis()) {
+      return;
+    }
+    if (dtsAnalysisStartPosition == C.INDEX_UNSET) {
+      dtsAnalysisStartTimeUs = blockTimeUs;
+      dtsAnalysisStartPosition = position;
+      return;
+    }
+    if (blockTimeUs - dtsAnalysisStartTimeUs < MAX_DTS_ANALYSIS_DURATION_US
+        && position - dtsAnalysisStartPosition < MAX_DTS_ANALYSIS_BYTES) {
+      return;
+    }
+    for (int i = 0; i < tracks.size(); i++) {
+      Track track = tracks.valueAt(i);
+      if (track.waitingForDtsAnalysis) {
+        // Clearing the flag also keeps a later DTS sample from changing the format after track
+        // selection has used this one.
+        track.waitingForDtsAnalysis = false;
+        updateTrackFormatWithMetadata(track);
+        track.assertOutputInitialized();
+        track.output.format(checkNotNull(track.format));
+      }
+    }
+    maybeEndTracks();
   }
 
   private void updateTrackFormatWithMetadata(Track track) {

@@ -126,6 +126,10 @@
         ([#3591](https://github.com/androidx/media/pull/3591)).
     *   Matroska: Add support for zlib-compressed subtitle tracks
         ([#2361](https://github.com/androidx/media/issues/2361)).
+    *   Matroska: Fix preparation getting stuck (throwing
+        `StuckPlayerException` when playing over the network) for files whose
+        `A_DTS` track starts long after the other tracks. DTS-HD detection is
+        now skipped for such tracks.
 *   Inspector:
     *   Fix `MediaExtractorCompat.setDataSource()` to throw `IOException`
         instead of `IllegalStateException` when a data source has already been

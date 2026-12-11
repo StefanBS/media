@@ -1,0 +1,278 @@
+seekMap:
+  isSeekable = true
+  duration = 4504000
+  getPosition(0) = [[timeUs=0, position=633]]
+  getPosition(1) = [[timeUs=0, position=633], [timeUs=1000000, position=6078]]
+  getPosition(2252000) = [[timeUs=2000000, position=10862], [timeUs=3000000, position=16871]]
+  getPosition(4504000) = [[timeUs=4000000, position=63495]]
+numberOfTracks = 2
+track 1:
+  total output bytes = 3300
+  sample count = 12
+  format 0:
+    id = 1
+    containerMimeType = video/x-matroska
+    sampleMimeType = video/avc
+    codecs = avc1.42C00C
+    width = 160
+    height = 120
+    colorInfo:
+      colorRange = 2
+      lumaBitdepth = 8
+      chromaBitdepth = 8
+    language = und
+    metadata = entries=[ThumbnailMetadata: presentationTimeUs=4000000]
+    initializationData:
+      data = length 30, hash AAAFDA86
+      data = length 9, hash FB9F5EF6
+  sample 0:
+    time = 4000000
+    flags = 1
+    data = length 1124, hash EE6E527C
+  sample 1:
+    time = 4042000
+    flags = 0
+    data = length 146, hash 226251A7
+  sample 2:
+    time = 4083000
+    flags = 0
+    data = length 210, hash 16356159
+  sample 3:
+    time = 4125000
+    flags = 0
+    data = length 334, hash 31A8B040
+  sample 4:
+    time = 4167000
+    flags = 0
+    data = length 175, hash 97177795
+  sample 5:
+    time = 4208000
+    flags = 0
+    data = length 181, hash DDB8715C
+  sample 6:
+    time = 4250000
+    flags = 0
+    data = length 210, hash 87428649
+  sample 7:
+    time = 4292000
+    flags = 0
+    data = length 178, hash 473D8308
+  sample 8:
+    time = 4333000
+    flags = 0
+    data = length 191, hash DCCAAEBF
+  sample 9:
+    time = 4375000
+    flags = 0
+    data = length 254, hash E4FC598B
+  sample 10:
+    time = 4417000
+    flags = 0
+    data = length 170, hash 212A25F2
+  sample 11:
+    time = 4458000
+    flags = 0
+    data = length 127, hash AF5FBB04
+track 2:
+  total output bytes = 20544
+  sample count = 48
+  format 0:
+    id = 2
+    containerMimeType = video/x-matroska
+    sampleMimeType = audio/vnd.dts
+    channelCount = 2
+    sampleRate = 48000
+    language = und
+  sample 0:
+    time = 3992000
+    flags = 1
+    data = length 428, hash C8B9E563
+  sample 1:
+    time = 4003000
+    flags = 1
+    data = length 428, hash D9B72099
+  sample 2:
+    time = 4013000
+    flags = 1
+    data = length 428, hash E6D1485E
+  sample 3:
+    time = 4024000
+    flags = 1
+    data = length 428, hash F4A6244F
+  sample 4:
+    time = 4035000
+    flags = 1
+    data = length 428, hash BB16E675
+  sample 5:
+    time = 4045000
+    flags = 1
+    data = length 428, hash 3AC31A6E
+  sample 6:
+    time = 4056000
+    flags = 1
+    data = length 428, hash 73A6CC22
+  sample 7:
+    time = 4067000
+    flags = 1
+    data = length 428, hash A9A0346B
+  sample 8:
+    time = 4077000
+    flags = 1
+    data = length 428, hash 2DAF02C7
+  sample 9:
+    time = 4088000
+    flags = 1
+    data = length 428, hash 4F62AABE
+  sample 10:
+    time = 4099000
+    flags = 1
+    data = length 428, hash 5B48EAC8
+  sample 11:
+    time = 4109000
+    flags = 1
+    data = length 428, hash CB985414
+  sample 12:
+    time = 4120000
+    flags = 1
+    data = length 428, hash FF3DBBAB
+  sample 13:
+    time = 4131000
+    flags = 1
+    data = length 428, hash 3DD9D6DC
+  sample 14:
+    time = 4141000
+    flags = 1
+    data = length 428, hash AEAC7F59
+  sample 15:
+    time = 4152000
+    flags = 1
+    data = length 428, hash 7FFEBB46
+  sample 16:
+    time = 4163000
+    flags = 1
+    data = length 428, hash F9A1DA3F
+  sample 17:
+    time = 4173000
+    flags = 1
+    data = length 428, hash A91DC732
+  sample 18:
+    time = 4184000
+    flags = 1
+    data = length 428, hash 516463BE
+  sample 19:
+    time = 4195000
+    flags = 1
+    data = length 428, hash F12F09DA
+  sample 20:
+    time = 4205000
+    flags = 1
+    data = length 428, hash 8A370204
+  sample 21:
+    time = 4216000
+    flags = 1
+    data = length 428, hash 823A96FD
+  sample 22:
+    time = 4227000
+    flags = 1
+    data = length 428, hash 252175C
+  sample 23:
+    time = 4237000
+    flags = 1
+    data = length 428, hash F9C717F4
+  sample 24:
+    time = 4248000
+    flags = 1
+    data = length 428, hash C155A512
+  sample 25:
+    time = 4259000
+    flags = 1
+    data = length 428, hash 226319DC
+  sample 26:
+    time = 4269000
+    flags = 1
+    data = length 428, hash 47A47954
+  sample 27:
+    time = 4280000
+    flags = 1
+    data = length 428, hash 517BEBE4
+  sample 28:
+    time = 4291000
+    flags = 1
+    data = length 428, hash 7381D99A
+  sample 29:
+    time = 4301000
+    flags = 1
+    data = length 428, hash 6874349F
+  sample 30:
+    time = 4312000
+    flags = 1
+    data = length 428, hash 5A0E8B5F
+  sample 31:
+    time = 4323000
+    flags = 1
+    data = length 428, hash B0B64F7A
+  sample 32:
+    time = 4333000
+    flags = 1
+    data = length 428, hash 612E53D1
+  sample 33:
+    time = 4344000
+    flags = 1
+    data = length 428, hash 43B9BE8
+  sample 34:
+    time = 4355000
+    flags = 1
+    data = length 428, hash 70E21DAB
+  sample 35:
+    time = 4365000
+    flags = 1
+    data = length 428, hash B6328BD2
+  sample 36:
+    time = 4376000
+    flags = 1
+    data = length 428, hash E2663B10
+  sample 37:
+    time = 4387000
+    flags = 1
+    data = length 428, hash 43433DBA
+  sample 38:
+    time = 4397000
+    flags = 1
+    data = length 428, hash D7D58B6E
+  sample 39:
+    time = 4408000
+    flags = 1
+    data = length 428, hash E5E5E6A3
+  sample 40:
+    time = 4419000
+    flags = 1
+    data = length 428, hash 11B3FBC
+  sample 41:
+    time = 4429000
+    flags = 1
+    data = length 428, hash 6BBAC79B
+  sample 42:
+    time = 4440000
+    flags = 1
+    data = length 428, hash 2AA26525
+  sample 43:
+    time = 4451000
+    flags = 1
+    data = length 428, hash C3650BE0
+  sample 44:
+    time = 4461000
+    flags = 1
+    data = length 428, hash 6B301885
+  sample 45:
+    time = 4472000
+    flags = 1
+    data = length 428, hash A10FB553
+  sample 46:
+    time = 4483000
+    flags = 1
+    data = length 428, hash 97F21A
+  sample 47:
+    time = 4493000
+    flags = 1
+    data = length 428, hash 70095998
+tracksEnded = true
